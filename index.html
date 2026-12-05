@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>APEX // DETAILING — Защита и эстетика премиум-авто</title>
+  <meta name="description" content="APEX // DETAILING — премиальный детейлинг: оклейка PPF, керамика, химчистка, шумоизоляция и антихром." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0A0908;
+      --bg-2: #141311;
+      --surface: rgba(226, 232, 240, 0.04);
+      --line: rgba(226, 232, 240, 0.12);
+      --text: #E2E8F0;
+      --muted: rgba(226, 232, 240, 0.62);
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --radius: 18px;
+      --wrap: min(1200px, 92vw);
+      --font-head: 'Unbounded', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scrollbar-width: thin; }
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; margin: 0; font-weight: 800; }
+    h1 { font-size: clamp(2rem, 4vw, 3.6rem); }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+    h3 { font-size: 1.05rem; font-weight: 600; }
+    p { margin: 0; color: var(--muted); }
+    .wrap { width: var(--wrap); margin-inline: auto; }
+    .accent { color: var(--accent); }
+    .section { padding: clamp(4rem, 9vw, 7rem) 0; position: relative; z-index: 1; }
+    .eyebrow {
+      font-family: var(--font-head); font-size: .75rem; letter-spacing: .25em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      padding: .95rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: .95rem;
+      border: 1px solid var(--accent); cursor: pointer; transition: transform .25s, background .25s, color .25s, box-shadow .25s;
+    }
+    .btn-primary { background: var(--accent); color: #05131c; box-shadow: 0 0 30px rgba(56, 189, 248, .25); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 45px rgba(56, 189, 248, .45); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Background glow */
+    .glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .glow span {
+      position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
+      filter: blur(90px); opacity: .22; background: radial-gradient(circle, var(--accent), transparent 65%);
+    }
+    .glow span:nth-child(1) { top: -20vmax; left: -15vmax; }
+    .glow span:nth-child(2) { bottom: -25vmax; right: -20vmax; background: radial-gradient(circle, #cbd5e1, transparent 65%); opacity: .12; }
+
+    /* Preloader */
+    .preloader {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: grid; place-items: center;
+    }
+    .preloader-inner { width: min(320px, 70vw); text-align: center; }
+    .preloader-logo { font-family: var(--font-head); font-size: 1.1rem; letter-spacing: .15em; margin-bottom: 1.2rem; }
+    .preloader-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .preloader-bar i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+    /* Header */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(10, 9, 8, .6); border-bottom: 1px solid var(--line);
+    }
+    .header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 1rem; }
+    .logo { font-family: var(--font-head); font-weight: 800; font-size: .95rem; letter-spacing: .08em; white-space: nowrap; }
+    .logo span { color: var(--accent); }
+    .nav { display: flex; gap: 1.8rem; font-size: .9rem; color: var(--muted); }
+    .nav a:hover { color: var(--text); }
+    .header .btn { padding: .6rem 1.1rem; font-size: .85rem; }
+
+    /* Hero */
+    .hero { min-height: 100svh; display: flex; align-items: center; padding-top: 88px; padding-bottom: 3rem; }
+    .hero-grid {
+      display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    }
+    .status {
+      display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .9rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); font-size: .85rem; color: var(--text); margin-bottom: 1.5rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, .6); }
+      70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    .hero h1 .brand { display: block; color: var(--text); }
+    .hero h1 .sub { display: block; color: var(--accent); margin-top: .5rem; font-size: .75em; font-weight: 600; }
+    .hero-lead { margin: 1.5rem 0 2.2rem; max-width: 520px; font-size: 1.05rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+
+    .hero-card-wrap { perspective: 1000px; }
+    .hero-card {
+      position: relative; border-radius: 24px; border: 1px solid var(--line);
+      background: linear-gradient(160deg, #1b1a18, #0d0c0b);
+      overflow: hidden; transform-style: preserve-3d; will-change: transform;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+    }
+    .hero-card img {
+      width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transform: translateZ(30px);
+      filter: saturate(.9) contrast(1.05);
+    }
+    .hero-card-overlay {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem;
+      background: linear-gradient(to top, rgba(10, 9, 8, .95), transparent);
+      transform: translateZ(50px);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+    .chip { font-size: .72rem; padding: .3rem .6rem; border-radius: 999px; border: 1px solid rgba(56, 189, 248, .4); color: var(--accent); background: var(--accent-soft); }
+    .hero-card-overlay h3 { font-size: 1rem; }
+
+    /* Services */
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .section-head p { max-width: 420px; }
+    .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; perspective: 1200px; }
+    .svc-card { height: 380px; cursor: pointer; outline: none; }
+    .svc-inner {
+      position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+      transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+    }
+    .svc-card:hover .svc-inner,
+    .svc-card:focus-visible .svc-inner,
+    .svc-card.flipped .svc-inner { transform: rotateY(180deg); }
+    .svc-face {
+      position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border: 1px solid var(--line); background: var(--bg-2);
+      display: flex; flex-direction: column;
+    }
+    .svc-back { transform: rotateY(180deg); padding: 1.6rem; justify-content: space-between; background: linear-gradient(160deg, #161513, #0c0b0a); }
+    .svc-back::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 80% 0%, var(--accent-soft), transparent 60%); pointer-events: none; }
+    .svc-front .img-box { flex: 1; position: relative; background: linear-gradient(135deg, #1f2a33, #0a0908); }
+    .svc-front img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+    .svc-num { font-family: var(--font-head); font-size: .8rem; color: var(--accent); letter-spacing: .15em; }
+    .svc-front .body { padding: 1.2rem 1.3rem 1.4rem; }
+    .svc-front h3 { margin-top: .5rem; }
+    .svc-hint { font-size: .8rem; color: var(--muted); margin-top: .6rem; }
+    .svc-back h3 { font-size: 1.1rem; position: relative; }
+    .svc-back ul { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .9rem; display: grid; gap: .4rem; position: relative; }
+    .svc-back .btn { position: relative; width: 100%; padding: .75rem; font-size: .85rem; }
+
+    /* Price */
+    .price-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg-2); }
+    .price-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    .price-table th, .price-table td { padding: 1.1rem 1.3rem; text-align: left; border-bottom: 1px solid var(--line); }
+    .price-table th { font-family: var(--font-head); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text); background: var(--surface); }
+    .price-table th small { display: block; font-family: var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: .78rem; font-weight: 400; margin-top: .2rem; }
+    .price-table td:first-child { color: var(--text); font-weight: 500; }
+    .price-table td.price { font-family: var(--font-head); font-size: .95rem; color: var(--accent); white-space: nowrap; }
+    .price-table tr:last-child td { border-bottom: none; }
+    .price-note { margin-top: 1rem; font-size: .85rem; }
+
+    /* Booking form */
+    .booking { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+    .booking-info ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .9rem; }
+    .booking-info li { padding-left: 1.6rem; position: relative; color: var(--muted); }
+    .booking-info li::before { content: ''; position: absolute; left: 0; top: .55em; width: .6rem; height: 2px; background: var(--accent); }
+    form.form {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+      padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
+    }
+    .field { display: flex; flex-direction: column; gap: .4rem; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: .8rem; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+      border-radius: 12px; padding: .8rem .9rem; outline: none; transition: border-color .2s, box-shadow .2s; color-scheme: dark;
+    }
+    .field textarea { resize: vertical; min-height: 90px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .consent { grid-column: 1 / -1; display: flex; gap: .6rem; align-items: start; font-size: .8rem; color: var(--muted); }
+    .consent input { margin-top: .25rem; accent-color: var(--accent); }
+    form.form .btn { grid-column: 1 / -1; width: 100%; }
+    .form-msg { grid-column: 1 / -1; font-size: .9rem; color: var(--accent); min-height: 1.2em; }
+
+    /* Footer */
+    .footer { border-top: 1px solid var(--line); padding: 2.5rem 0; position: relative; z-index: 1; }
+    .footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; align-items: center; font-size: .85rem; color: var(--muted); }
+
+    /* Reveal fallback (no-JS) */
+    .no-js .svc-card, .no-js .hero-grid > * { opacity: 1; }
+
+    /* Adaptive */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .hero { min-height: auto; padding-top: 110px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-card { max-width: 420px; width: 100%; margin-inline: auto; }
+      .nav { display: none; }
+      .booking { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .services-grid { grid-template-columns: 1fr; }
+      .svc-card { height: 340px; }
+      form.form { grid-template-columns: 1fr; }
+      .hero-actions .btn { width: 100%; }
+      .price-table th, .price-table td { padding: .85rem .7rem; font-size: .85rem; }
+      .price-table th { font-size: .66rem; }
+      .price-table td.price { font-size: .8rem; }
+      .header .btn { display: none; }
+    }
+    @media (hover: none) {
+      .hero-card { transform: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot { animation: none; }
+      .svc-inner { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фон -->
+  <div class="glow" aria-hidden="true"><span></span><span></span></div>
+
+  <!-- Прелоадер -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-logo">APEX <span class="accent">//</span> DETAILING</div>
+      <div class="preloader-bar"><i id="preloaderBar"></i></div>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="wrap">
+      <a href="#top" class="logo">APEX <span>//</span> DETAILING</a>
+      <nav class="nav">
+        <a href="#services">Услуги</a>
+        <a href="#price">Прайс</a>
+        <a href="#booking">Запись</a>
+      </nav>
+      <a href="#booking" class="btn btn-ghost">Записаться</a>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero section" style="padding-bottom:3rem;">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <div class="status"><span class="dot"></span> 2 свободных бокса на сегодня</div>
+          <h1>
+            <span class="brand">APEX // DETAILING</span>
+            <span class="sub">— Защита и эстетика премиум-авто</span>
+          </h1>
+          <p class="hero-lead">
+            Оклейка PPF, керамика и многоэтапная полировка, детейлинг-химчистка салона,
+            шумоизоляция и антихром. Работаем в закрытом боксе, без спешки и без компромиссов.
+          </p>
+          <div class="hero-actions">
+            <a href="#price" class="btn btn-primary">Рассчитать стоимость</a>
+            <a href="#services" class="btn btn-ghost">Направления</a>
+          </div>
+        </div>
+
+        <div class="hero-card-wrap">
+          <div class="hero-card" id="heroCard">
+            <img
+              src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80"
+              alt="Спортивный автомобиль после детейлинга"
+              onerror="this.style.display='none'"
+            />
+            <div class="hero-card-overlay">
+              <div class="chip-row">
+                <span class="chip">PPF</span>
+                <span class="chip">Керамика 9H</span>
+                <span class="chip">Химчистка</span>
+              </div>
+              <h3>Защита и блеск на годы</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- УСЛУГИ -->
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Направления</span>
+            <h2>Четыре направления <span class="accent">одной студии</span></h2>
+          </div>
+          <p>Наведите или нажмите на карточку, чтобы увидеть состав работ.</p>
+        </div>
+
+        <div class="services-grid">
+
+          <article class="svc-card" tabindex="0">
+            <div class="svc-inner">
+              <div class="svc-face svc-front">
+                <div class="img-box">
+                  <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=800&q=80" alt="Оклейка автомобиля полиуретановой плёнкой" onerror="this.style.display='none'" />
+                </div>
+                <div class="body">
+                  <span class="svc-num">01</span>
+                  <h3>Оклейка полиуретановой плёнкой</h3>
+                  <p class="svc-hint">PPF · наведите для деталей</p>
+                </div>
+              </div>
+              <div class="svc-face svc-back">
+                <div>
+                  <span class="svc-num">01</span>
+                  <h3>Оклейка полиуретановой плёнкой</h3>
+                  <ul>
+                    <li>Полная или частичная оклейка кузова</li>
+                    <li>Раскрой под геометрию каждого авто</li>
+                    <li>Самовосстанавливающееся покрытие</li>
+                    <li>Гарантия на материал и монтаж</li>
+                  </ul>
+                </div>
+                <a href="#booking" class="btn btn-primary">Записаться</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-card" tabindex="0">
+            <div class="svc-inner">
+              <div class="svc-face svc-front">
+                <div class="img-box">
+                  <img src="https://images.unsplash.com/photo-1619405399517-d7fce0f13302?auto=format&fit=crop&w=800&q=80" alt="Полировка кузова и нанесение керамики" onerror="this.style.display='none'" />
+                </div>
+                <div class="body">
+                  <span class="svc-num">02</span>
+                  <h3>Керамика и многоэтапная полировка</h3>
+                  <p class="svc-hint">Наведите для деталей</p>
+                </div>
+              </div>
+              <div class="svc-face svc-back">
+                <div>
+                  <span class="svc-num">02</span>
+                  <h3>Керамика и многоэтапная полировка</h3>
+                  <ul>
+                    <li>Снятие голограмм и царапин</li>
+                    <li>Двух- и трёхэтапная полировка</li>
+                    <li>Керамическое покрытие 9H</li>
+                    <li>Глубокий блеск и защита от реагентов</li>
+                  </ul>
+                </div>
+                <a href="#booking" class="btn btn-primary">Записаться</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-card" tabindex="0">
+            <div class="svc-inner">
+              <div class="svc-face svc-front">
+                <div class="img-box">
+                  <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80" alt="Детейлинг-химчистка салона автомобиля" onerror="this.style.display='none'" />
+                </div>
+                <div class="body">
+                  <span class="svc-num">03</span>
+                  <h3>Детейлинг-химчистка салона</h3>
+                  <p class="svc-hint">Наведите для деталей</p>
+                </div>
+              </div>
+              <div class="svc-face svc-back">
+                <div>
+                  <span class="svc-num">03</span>
+                  <h3>Детейлинг-химчистка салона</h3>
+                  <ul>
+                    <li>Паровая и инжекторная экстракция</li>
+                    <li>Чистка кожи, алькантары и пластика</li>
+                    <li>Озонация и удаление запахов</li>
+                    <li>Бережная работа с эргономикой</li>
+                  </ul>
+                </div>
+                <a href="#booking" class="btn btn-primary">Записаться</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-card" tabindex="0">
+            <div class="svc-inner">
+              <div class="svc-face svc-front">
+                <div class="img-box">
+                  <img src="https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=800&q=80" alt="Шумоизоляция и антихром автомобиля" onerror="this.style.display='none'" />
+                </div>
+                <div class="body">
+                  <span class="svc-num">04</span>
+                  <h3>Шумоизоляция и антихром</h3>
+                  <p class="svc-hint">Наведите для деталей</p>
+                </div>
+              </div>
+              <div class="svc-face svc-back">
+                <div>
+                  <span class="svc-num">04</span>
+                  <h3>Шумоизоляция и антихром</h3>
+                  <ul>
+                    <li>Многослойная шумо- и виброизоляция</li>
+                    <li>Тишина в салоне на трассе</li>
+                    <li>Антикоррозийная обработка скрытых полостей</li>
+                    <li>Защита кузова от влаги и реагентов</li>
+                  </ul>
+                </div>
+                <a href="#booking" class="btn btn-primary">Записаться</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРАЙС -->
+    <section class="section" id="price">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Прайс</span>
+            <h2>Стоимость по <span class="accent">классу авто</span></h2>
+          </div>
+          <p>Ориентировочные цены в рублях. Точная смета — после бесплатного осмотра.</p>
+        </div>
+
+        <div class="price-wrap">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th>Услуга</th>
+                <th>Седан / Компакт<small>Класс A–C</small></th>
+                <th>Кроссовер / SUV<small>Класс D–E</small></th>
+                <th>Премиум / Спорткар<small>Класс F+</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Оклейка PPF, полный кузов</td>
+                <td class="price">от 220 000 ₽</td>
+                <td class="price">от 260 000 ₽</td>
+                <td class="price">от 340 000 ₽</td>
+              </tr>
+              <tr>
+                <td>Керамика 9H + полировка (2 этапа)</td>
+                <td class="price">от 45 000 ₽</td>
+                <td class="price">от 55 000 ₽</td>
+                <td class="price">от 75 000 ₽</td>
+              </tr>
+              <tr>
+                <td>Детейлинг-химчистка салона</td>
+                <td class="price">от 12 000 ₽</td>
+                <td class="price">от 15 000 ₽</td>
+                <td class="price">от 22 000 ₽</td>
+              </tr>
+              <tr>
+                <td>Шумоизоляция + антихром</td>
+                <td class="price">от 60 000 ₽</td>
+                <td class="price">от 75 000 ₽</td>
+                <td class="price">от 95 000 ₽</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="price-note">* Цены зависят от состояния кузова, объёма работ и выбранных материалов. Точный расчёт — по запросу или при записи в бокс.</p>
+      </div>
+    </section>
+
+    <!-- ЗАПИСЬ -->
+    <section class="section" id="booking">
+      <div class="wrap booking">
+        <div class="booking-info">
+          <span class="eyebrow">Запись в бокс</span>
+          <h2>Выберите <span class="accent">удобное время</span></h2>
+          <p style="margin-top:1rem;">Оставьте заявку — подтвердим дату и время в течение 15 минут в рабочее время.</p>
+          <ul>
+            <li>Работаем в закрытом отапливаемом боксе</li>
+            <li>Бесплатный осмотр и расчёт стоимости</li>
+            <li>Фотоотчёт до и после работ</li>
+            <li>Гарантия на все направления</li>
+          </ul>
+        </div>
+
+        <form class="form" id="bookingForm" novalidate>
+          <div class="field">
+            <label for="name">Имя</label>
+            <input id="name" name="name" type="text" placeholder="Как к вам обращаться" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="phone">Телефон</label>
+            <input id="phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" required autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="car">Марка и модель</label>
+            <input id="car" name="car" type="text" placeholder="например, BMW M4" required />
+          </div>
+          <div class="field">
+            <label for="carClass">Класс авто</label>
+            <select id="carClass" name="carClass" required>
+              <option value="">Выберите класс</option>
+              <option>Седан / Компакт</option>
+              <option>Кроссовер / SUV</option>
+              <option>Премиум / Спорткар</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="service">Направление</label>
+            <select id="service" name="service" required>
+              <option value="">Выберите услугу</option>
+              <option>Оклейка полиуретановой плёнкой</option>
+              <option>Керамика и многоэтапная полировка</option>
+              <option>Детейлинг-химчистка салона</option>
+              <option>Шумоизоляция и антихром</option>
+              <option>Комплекс (несколько направлений)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="date">Желаемая дата</label>
+            <input id="date" name="date" type="date" required />
+          </div>
+          <div class="field full">
+            <label for="comment">Комментарий</label>
+            <textarea id="comment" name="comment" placeholder="Пожелания, состояние кузова, удобное время"></textarea>
+          </div>
+          <label class="consent">
+            <input type="checkbox" name="consent" required />
+            <span>Согласен на обработку персональных данных для записи в бокс.</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Отправить заявку</button>
+          <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© 2026 APEX // DETAILING. Все права защищены.</span>
+      <span>Адрес бокса и телефон — уточняются при записи</span>
+    </div>
+  </footer>
+
+  <!-- Библиотеки: Lenis + GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <script>
+    (function () {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // ---------- Lenis: плавный скролл, синхронизация с ScrollTrigger ----------
+      let lenis = null;
+      if (window.Lenis) {
+        lenis = new Lenis({ duration: 1.2, smoothWheel: true });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      // Якоря с учётом Lenis
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const id = a.getAttribute('href');
+          if (id.length < 2) return;
+          const target = document.querySelector(id);
+          if (!target) return;
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(target, { offset: -70 });
+          else target.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // ---------- Прелоадер ----------
+      const preloader = document.getElementById('preloader');
+      const bar = document.getElementById('preloaderBar');
+      const introTl = gsap.timeline();
+      introTl
+        .to(bar, { scaleX: 1, duration: 1.2, ease: 'power2.inOut' })
+        .to(preloader, { yPercent: -100, duration: 0.9, ease: 'expo.inOut', onStart: () => { if (lenis) lenis.stop(); } })
+        .add(() => { preloader.style.display = 'none'; if (lenis) lenis.start(); })
+        .from('.hero-text > *', { y: 40, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, '-=0.4')
+        .from('#heroCard', { y: 60, opacity: 0, rotateX: 15, duration: 1.1, ease: 'power3.out' }, '-=0.9');
+
+      // ---------- Hero-карточка: 3D-наклон за мышкой ----------
+      const heroCard = document.getElementById('heroCard');
+      const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canTilt && heroCard) {
+        const rx = gsap.quickTo(heroCard, 'rotateX', { duration: 0.6, ease: 'power3.out' });
+        const ry = gsap.quickTo(heroCard, 'rotateY', { duration: 0.6, ease: 'power3.out' });
+        heroCard.parentElement.addEventListener('mousemove', (e) => {
+          const r = heroCard.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          ry(px * 16);
+          rx(-py * 16);
+        });
+        heroCard.parentElement.addEventListener('mouseleave', () => { rx(0); ry(0); });
+      }
+
+      // ---------- ScrollTrigger: карточка hero уплывает при скролле ----------
+      gsap.to(heroCard, {
+        y: -80,
+        rotateZ: 2,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+      });
+
+      // ---------- 3D-разворот карточек направлений при появлении ----------
+      gsap.from('.svc-card', {
+        opacity: 0,
+        rotateX: -75,
+        y: 70,
+        transformOrigin: '50% 0%',
+        duration: 1,
+        ease: 'power3.out',
+        stagger: 0.15,
+        scrollTrigger: { trigger: '.services-grid', start: 'top 82%' }
+      });
+
+      // Заголовки секций
+      gsap.utils.toArray('.section-head, .price-wrap, .booking-info, #bookingForm').forEach((el) => {
+        gsap.from(el, {
+          y: 40, opacity: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%' }
+        });
+      });
+
+      // Касание: переворот карточки по клику
+      document.querySelectorAll('.svc-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          if (!canTilt) card.classList.toggle('flipped');
+        });
+      });
+
+      // ---------- Фоновое свечение следует за курсором (мягко) ----------
+      const glowBlobs = document.querySelectorAll('.glow span');
+      if (canTilt && glowBlobs.length) {
+        const bx = gsap.quickTo(glowBlobs[0], 'x', { duration: 2, ease: 'power2.out' });
+        const by = gsap.quickTo(glowBlobs[0], 'y', { duration: 2, ease: 'power2.out' });
+        window.addEventListener('mousemove', (e) => {
+          bx((e.clientX - window.innerWidth / 2) * 0.05);
+          by((e.clientY - window.innerHeight / 2) * 0.05);
+        });
+      }
+
+      // ---------- Форма записи ----------
+      const form = document.getElementById('bookingForm');
+      const msg = document.getElementById('formMsg');
+      const phoneInput = document.getElementById('phone');
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').min = today;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const phone = String(data.get('phone') || '').replace(/\D/g, '');
+        if (!data.get('name') || phone.length < 10 || !data.get('car') || !data.get('carClass') || !data.get('service') || !data.get('date')) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'Заполните все обязательные поля, телефон — полностью.';
+          return;
+        }
+        if (!data.get('consent')) {
+          msg.style.color = '#f87171';
+          msg.textContent = 'Нужно согласие на обработку данных.';
+          return;
+        }
+        msg.style.color = '';
+        msg.textContent = 'Заявка принята! Перезвоним в течение 15 минут и подтвердим время.';
+        form.reset();
+      });
+
+      phoneInput.addEventListener('input', () => {
+        let d = phoneInput.value.replace(/\D/g, '');
+        if (d.startsWith('8')) d = '7' + d.slice(1);
+        if (!d.startsWith('7')) d = '7' + d;
+        d = d.slice(0, 11);
+        let out = '+7';
+        if (d.length > 1) out += ' (' + d.slice(1, 4);
+        if (d.length >= 4) out += ') ' + d.slice(4, 7);
+        if (d.length >= 7) out += '-' + d.slice(7, 9);
+        if (d.length >= 9) out += '-' + d.slice(9, 11);
+        phoneInput.value = out;
+      });
+    })();
+  </script>
+</body>
+</html>
