@@ -120,10 +120,9 @@
     .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
 
     .hero-card-wrap { perspective: 900px; }
-    /* overflow не ставим: он ломает preserve-3d, и слои не парят по Z. Скругление держат сами слои. */
+    /* Внешний контейнер: без overflow и фона, чтобы не резать 3D-срез. Обрезка и скругление — в #porsche-3d-inner. */
     .hero-card {
-      position: relative; border-radius: 24px; border: 1px solid var(--line);
-      background: linear-gradient(160deg, #1b1a18, #0d0c0b);
+      position: relative; border-radius: 24px; overflow: visible; background: transparent;
       transform-style: preserve-3d; will-change: transform;
       box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
       --mx: 50%; --my: 50%;
@@ -154,7 +153,8 @@
 
     /* Обёртка 3D-наклона: GSAP её не трогает, наклон делает отдельный скрипт */
     #porsche-3d-inner {
-      position: relative; border-radius: 24px;
+      position: relative; border-radius: 24px; overflow: hidden;
+      border: 1px solid var(--line); background: linear-gradient(160deg, #1b1a18, #0d0c0b);
       transform-style: preserve-3d; will-change: transform;
       transition: transform .2s ease-out;
     }
@@ -638,7 +638,7 @@
         .from('.hero-text > *', { y: 40, opacity: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out' }, '-=0.4')
         .from('#heroCard', { y: 60, opacity: 0, rotateX: 15, duration: 1.1, ease: 'power3.out' }, '-=0.9');
 
-      // ---------- Hero-карточка: 3D-наклон (±14°) и блик за курсором ----------
+      // ---------- Hero-карточка: 3D-наклон (±10°) и блик за курсором ----------
       const heroCard = document.getElementById('heroCard');
       const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       // Наклон hero теперь делает скрипт на #porsche-3d-inner (в конце body), старый quickTo убран, чтобы не было двойного наклона.
@@ -738,7 +738,7 @@
       if (!card || !inner) return;
       if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
-      var MAX = 15; // градусы
+      var MAX = 10; // градусы
 
       function setTilt(rx, ry, s) {
         inner.style.setProperty(
