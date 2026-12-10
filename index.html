@@ -122,7 +122,7 @@
     .hero-card-wrap { perspective: 900px; }
     /* Внешний контейнер: без overflow и фона, чтобы не резать 3D-срез. Обрезка и скругление — в #porsche-3d-inner. */
     .hero-card {
-      position: relative; border-radius: 24px; overflow: visible; background: transparent;
+      position: relative; width: 100%; min-height: 460px; border-radius: 24px; overflow: visible; background: transparent;
       transform-style: preserve-3d; will-change: transform;
       box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
       --mx: 50%; --my: 50%;
@@ -153,10 +153,14 @@
 
     /* Обёртка 3D-наклона: GSAP её не трогает, наклон делает отдельный скрипт */
     #porsche-3d-inner {
-      position: relative; border-radius: 24px; overflow: hidden;
+      position: relative; width: 100%; min-height: 460px; border-radius: 24px; overflow: hidden;
       border: 1px solid var(--line); background: linear-gradient(160deg, #1b1a18, #0d0c0b);
       transform-style: preserve-3d; will-change: transform;
       transition: transform .2s ease-out;
+    }
+    /* Фолбэк, если фото не загрузилось: градиент и карточка не схлопываются */
+    #porsche-3d-inner.img-fallback {
+      background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, .25), transparent 55%), linear-gradient(160deg, #1f2a33, #0d0c0b);
     }
     /* Блик поверх фото: translateZ нужен, иначе фото (translateZ 16px) перекроет его в 3D-контексте */
     #porsche-glare {
@@ -319,9 +323,9 @@
           <div class="hero-card" id="heroCard">
             <div id="porsche-3d-inner">
               <img
-                src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80"
+                src="img/hero-car.jpg"
                 alt="Спортивный автомобиль после детейлинга"
-                onerror="this.style.display='none'"
+                onerror="this.style.display='none';this.parentElement.classList.add('img-fallback')"
               />
               <div class="hero-holo" aria-hidden="true"></div>
               <div class="hero-card-overlay">
