@@ -139,6 +139,38 @@
     .chip { font-size: .72rem; padding: .3rem .6rem; border-radius: 999px; border: 1px solid rgba(56, 189, 248, .4); color: var(--accent); background: var(--accent-soft); }
     .hero-card-overlay h3 { font-size: 1rem; }
 
+    /* Голографический слой (защитная керамика / PPF) */
+    .hero-card { --gx: 50%; --gy: 50%; --gp: 0; }
+    .hero-holo {
+      position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      mix-blend-mode: color-dodge; opacity: calc(.35 + var(--gp) * .45);
+      background:
+        radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, .55), transparent 45%),
+        linear-gradient(115deg,
+          transparent 20%, rgba(56, 189, 248, .55) 38%, rgba(37, 99, 235, .65) 50%,
+          rgba(125, 211, 252, .55) 62%, transparent 80%);
+      background-size: 100% 100%, 260% 260%;
+      background-position: 0 0, calc(100% - var(--gx)) calc(100% - var(--gy));
+      transition: opacity .4s ease;
+    }
+    /* Светящаяся голографическая окантовка */
+    .hero-card::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, .9), rgba(37, 99, 235, .15) 35%, rgba(186, 230, 253, .85) 55%, rgba(56, 189, 248, .15) 80%, rgba(56, 189, 248, .9));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      box-shadow: 0 0 24px rgba(56, 189, 248, .25), inset 0 0 18px rgba(56, 189, 248, .08);
+    }
+    /* Авто-перелив блика на мобильных (нет курсора) */
+    @keyframes holo-shimmer {
+      0%   { background-position: 0 0, 100% 100%; opacity: .45; }
+      50%  { background-position: 0 0, 0% 0%;     opacity: .8; }
+      100% { background-position: 0 0, 100% 100%; opacity: .45; }
+    }
+    @media (hover: none) {
+      .hero-holo { animation: holo-shimmer 6s ease-in-out infinite; }
+    }
+
     /* Services */
     .section-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 3rem; }
     .section-head p { max-width: 420px; }
@@ -237,6 +269,7 @@
     @media (prefers-reduced-motion: reduce) {
       .dot { animation: none; }
       .svc-inner { transition: none; }
+      .hero-holo { animation: none; }
     }
   </style>
 </head>
@@ -294,6 +327,7 @@
               alt="Спортивный автомобиль после детейлинга"
               onerror="this.style.display='none'"
             />
+            <div class="hero-holo" aria-hidden="true"></div>
             <div class="hero-card-overlay">
               <div class="chip-row">
                 <span class="chip">PPF</span>
@@ -614,12 +648,19 @@
         const ry = gsap.quickTo(heroCard, 'rotateY', { duration: 0.6, ease: 'power3.out' });
         heroCard.parentElement.addEventListener('mousemove', (e) => {
           const r = heroCard.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          ry(px * 16);
-          rx(-py * 16);
+          const fx = (e.clientX - r.left) / r.width;
+          const fy = (e.clientY - r.top) / r.height;
+          ry((fx - 0.5) * 16);
+          rx((0.5 - fy) * 16);
+          // Голографический блик следует за курсором
+          heroCard.style.setProperty('--gx', (fx * 100).toFixed(1) + '%');
+          heroCard.style.setProperty('--gy', (fy * 100).toFixed(1) + '%');
+          heroCard.style.setProperty('--gp', '1');
         });
-        heroCard.parentElement.addEventListener('mouseleave', () => { rx(0); ry(0); });
+        heroCard.parentElement.addEventListener('mouseleave', () => {
+          rx(0); ry(0);
+          heroCard.style.setProperty('--gp', '0');
+        });
       }
 
       // ---------- ScrollTrigger: карточка hero уплывает при скролле ----------
